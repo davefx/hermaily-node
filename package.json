@@ -1,0 +1,84 @@
+{
+  "name": "hermaily",
+  "version": "0.1.0",
+  "description": "Official Node.js and TypeScript client for Hermaily, EU-hosted transactional email: send through the API, verify webhooks, and a Nodemailer transport.",
+  "license": "MIT",
+  "author": "David Marín Carreño (https://davefx.com)",
+  "homepage": "https://hermaily.com/docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davefx/hermaily-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/davefx/hermaily-node/issues"
+  },
+  "keywords": [
+    "hermaily",
+    "email",
+    "transactional-email",
+    "mail",
+    "smtp",
+    "nodemailer",
+    "webhook",
+    "eu",
+    "gdpr",
+    "typescript"
+  ],
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./nodemailer": {
+      "import": {
+        "types": "./dist/esm/nodemailer.d.ts",
+        "default": "./dist/esm/nodemailer.js"
+      },
+      "require": {
+        "types": "./dist/cjs/nodemailer.d.ts",
+        "default": "./dist/cjs/nodemailer.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:types": "tsc -p test/types/tsconfig.json",
+    "test:unit": "node --test test/*.test.mjs test/*.test.cjs",
+    "test": "npm run build && npm run test:types && npm run test:unit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "nodemailer": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "nodemailer": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "nodemailer": "^10.6.3",
+    "typescript": "^7.0.2"
+  }
+}

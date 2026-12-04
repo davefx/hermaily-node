@@ -1,0 +1,14 @@
+{
+  // Type-checks code written by users of the package, resolved through the "exports" map of the built package
+  // (ESM .mts and CommonJS .cts), against Nodemailer's own types. Run by "npm test" after the build.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false
+  },
+  "include": ["*.mts", "*.cts"]
+}
