@@ -134,6 +134,7 @@ try {
 | `code` | `unauthorized`, `forbidden`, `not_found`, `validation`, `conflict`, `rate_limited`, `quota_exceeded`, `internal`, o `null` |
 | `message` | el mensaje de Hermaily, en el idioma elegido con `lang` |
 | `requestId` | el `x-request-id` de la respuesta, si viene; indícalo al pedir soporte |
+| `retryAfter` | los segundos que hay que esperar antes de reintentar (la cabecera `Retry-After` de un `429`), o `null` |
 | `body` | la respuesta, como JSON o como texto |
 
 Programa contra `code`, no contra el texto. `code` es `null` cuando la respuesta no traía el objeto de error de
@@ -144,8 +145,11 @@ acaba en `message`.
 se alcanzó `timeoutMs` (`timedOut` es `true`). El error original está en `cause`. Una petición cancelada con tu propio
 `AbortSignal` se rechaza con el motivo de esa señal.
 
-El cliente no reintenta. `rate_limited` (HTTP 429) es el límite por minuto del plan y llega sin cabecera
-`Retry-After`: espera y vuelve a intentarlo. `internal` se puede reintentar sin problema.
+El cliente no reintenta. `rate_limited` (HTTP 429) es el límite por minuto del plan (o, durante el calentamiento de
+una cuenta nueva, el diario) y llega con la cabecera `Retry-After`, con los segundos que hay que esperar, disponibles
+en `err.retryAfter`. `internal` se puede reintentar sin problema. La guía
+[Envíos idempotentes y reintentos seguros](https://hermaily.com/es/guias/idempotencia-y-reintentos/) explica cómo reintentar
+sin enviar dos veces.
 
 ## Nodemailer
 

@@ -164,6 +164,7 @@ export class Hermaily {
     }
 
     const requestId = response.headers.get('x-request-id');
+    const retryAfter = parseRetryAfter(response.headers.get('retry-after'));
     let json: unknown;
     let isJson = false;
     if (text !== '') {
@@ -188,11 +189,18 @@ export class Hermaily {
 
     const detail = isJson ? errorDetail(json) : null;
     if (detail) {
-      throw new HermailyError(detail.message, { status: response.status, code: detail.code, requestId, body: json });
+      throw new HermailyError(detail.message, {
+        status: response.status,
+        code: detail.code,
+        requestId,
+        retryAfter,
+        body: json,
+      });
     }
     throw new HermailyError(describe(text, response.status), {
       status: response.status,
       requestId,
+      retryAfter,
       body: isJson ? json : text,
     });
   }
@@ -218,4 +226,12 @@ function errorDetail(json: unknown): { code: ErrorCode; message: string } | null
 function describe(text: string, status: number): string {
   const trimmed = text.trim().slice(0, 500);
   return trimmed === '' ? `HTTP ${status}` : `${trimmed} (HTTP ${status})`;
+}
+
+/** Seconds in a `Retry-After` header; Hermaily only sends whole seconds, so an HTTP date gives `null`. */
+function parseRetryAfter(value: string | null): number | null {
+  if (value === null || !/^\s*\d+\s*$/.test(value)) {
+    return null;
+  }
+  return Number(value.trim());
 }

@@ -8,6 +8,8 @@ import type { ErrorCode } from './types.js';
  *   JSON error object (a body the API could not parse is rejected with a plain-text explanation).
  * - `message`: Hermaily's message, in the language chosen with `lang`.
  * - `requestId`: the `x-request-id` of the answer, if present; quote it when asking for support.
+ * - `retryAfter`: seconds to wait before retrying, from the `Retry-After` header (sent with every `429`
+ *   `rate_limited`), or `null` when the answer did not carry it.
  * - `body`: the answer, parsed as JSON when possible, otherwise as text.
  */
 export class HermailyError extends Error {
@@ -15,16 +17,25 @@ export class HermailyError extends Error {
   readonly status: number;
   readonly code: ErrorCode | null;
   readonly requestId: string | null;
+  readonly retryAfter: number | null;
   readonly body: unknown;
 
   constructor(
     message: string,
-    init: { status: number; code?: ErrorCode | null; requestId?: string | null; body?: unknown; cause?: unknown },
+    init: {
+      status: number;
+      code?: ErrorCode | null;
+      requestId?: string | null;
+      retryAfter?: number | null;
+      body?: unknown;
+      cause?: unknown;
+    },
   ) {
     super(message, init.cause === undefined ? undefined : { cause: init.cause });
     this.status = init.status;
     this.code = init.code ?? null;
     this.requestId = init.requestId ?? null;
+    this.retryAfter = init.retryAfter ?? null;
     this.body = init.body;
   }
 }

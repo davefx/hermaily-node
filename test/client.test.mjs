@@ -204,6 +204,30 @@ describe('Hermaily client: errors', () => {
     });
   }
 
+  const retryCases = [
+    ['7', 7],
+    [undefined, null],
+    ['soon', null],
+    ['Wed, 21 Oct 2026 07:28:00 GMT', null],
+  ];
+  for (const [header, expected] of retryCases) {
+    test(`HTTP 429 with Retry-After ${JSON.stringify(header)} gives retryAfter ${expected}`, async () => {
+      const headers = header === undefined ? {} : { 'retry-after': header };
+      const api = await fakeApi([
+        { status: 429, body: { error: { code: 'rate_limited', message: 'Limit' } }, headers },
+      ]);
+      try {
+        const client = new Hermaily({ apiKey: KEY, baseUrl: api.baseUrl });
+        const err = await client.send({ from: 'a@acme.example', to: 'b@example.com', subject: 's', text: 't' }).catch((e) => e);
+        assert.ok(err instanceof HermailyError);
+        assert.equal(err.code, 'rate_limited');
+        assert.equal(err.retryAfter, expected);
+      } finally {
+        await api.close();
+      }
+    });
+  }
+
   test('a plain-text rejection (body that cannot be parsed) keeps the text, with code null', async () => {
     const api = await fakeApi([{ status: 422, body: 'Failed to deserialize the JSON body: missing field `subject`' }]);
     try {
